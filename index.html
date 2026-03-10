@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Domain-Driven Design: la arquitectura que conecta el negocio con el software. Aprende los conceptos, patrones y beneficios del DDD." />
+  <title>DDD Architecture — Domain-Driven Design</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { inter: ['Inter', 'sans-serif'] },
+          colors: {
+            slate: {
+              950: '#0a0f1e',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="font-inter bg-slate-950 text-slate-100 antialiased">
+
+  <!-- ===== NAVBAR ===== -->
+  <nav id="navbar" class="fixed top-0 left-0 right-0 z-50 transition-all duration-300">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        <!-- Logo -->
+        <a href="#hero" class="flex items-center gap-2 group">
+          <div class="w-8 h-8 rounded-lg bg-indigo-500 flex items-center justify-center">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5">
+              <polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5"/>
+            </svg>
+          </div>
+          <span class="font-bold text-white text-lg tracking-tight">DDD<span class="text-indigo-400">.</span></span>
+        </a>
+        <!-- Desktop nav -->
+        <div class="hidden md:flex items-center gap-8">
+          <a href="#what-is-ddd" class="nav-link text-slate-400 hover:text-white text-sm font-medium transition-colors">¿Qué es?</a>
+          <a href="#concepts" class="nav-link text-slate-400 hover:text-white text-sm font-medium transition-colors">Conceptos</a>
+          <a href="#patterns" class="nav-link text-slate-400 hover:text-white text-sm font-medium transition-colors">Patrones</a>
+          <a href="#benefits" class="nav-link text-slate-400 hover:text-white text-sm font-medium transition-colors">Beneficios</a>
+          <a href="#resources" class="nav-link text-slate-400 hover:text-white text-sm font-medium transition-colors">Recursos</a>
+        </div>
+        <!-- Mobile hamburger -->
+        <button id="hamburger" class="md:hidden p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors" aria-label="Menu">
+          <svg id="icon-open" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
+          </svg>
+          <svg id="icon-close" class="hidden" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+    <!-- Mobile menu -->
+    <div id="mobile-menu" class="hidden md:hidden border-t border-slate-800 bg-slate-950/95 backdrop-blur-md">
+      <div class="px-4 py-4 flex flex-col gap-4">
+        <a href="#what-is-ddd" class="mobile-nav-link text-slate-300 hover:text-white font-medium transition-colors">¿Qué es DDD?</a>
+        <a href="#concepts" class="mobile-nav-link text-slate-300 hover:text-white font-medium transition-colors">Conceptos</a>
+        <a href="#patterns" class="mobile-nav-link text-slate-300 hover:text-white font-medium transition-colors">Patrones</a>
+        <a href="#benefits" class="mobile-nav-link text-slate-300 hover:text-white font-medium transition-colors">Beneficios</a>
+        <a href="#resources" class="mobile-nav-link text-slate-300 hover:text-white font-medium transition-colors">Recursos</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ===== HERO ===== -->
+  <section id="hero" class="relative min-h-screen flex items-center justify-center overflow-hidden hero-bg">
+    <!-- Background grid -->
+    <div class="absolute inset-0 grid-bg opacity-30"></div>
+    <!-- Glow effects -->
+    <div class="absolute top-1/4 left-1/4 w-96 h-96 bg-indigo-600/20 rounded-full blur-3xl"></div>
+    <div class="absolute bottom-1/4 right-1/4 w-96 h-96 bg-cyan-600/10 rounded-full blur-3xl"></div>
+
+    <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-32 flex flex-col lg:flex-row items-center gap-16">
+      <!-- Text -->
+      <div class="flex-1 text-center lg:text-left">
+        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-indigo-500/30 bg-indigo-500/10 text-indigo-300 text-sm font-medium mb-6">
+          <span class="w-1.5 h-1.5 rounded-full bg-indigo-400 animate-pulse"></span>
+          Domain-Driven Design
+        </div>
+        <h1 class="text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-black leading-tight mb-6">
+          <span class="text-white">Diseña Software</span><br/>
+          <span class="gradient-text">Que Refleje</span><br/>
+          <span class="text-white">Tu Negocio</span>
+        </h1>
+        <p class="text-lg sm:text-xl text-slate-400 leading-relaxed mb-10 max-w-2xl mx-auto lg:mx-0">
+          Domain-Driven Design es la filosofía de arquitectura que cierra la brecha entre la lógica de negocio compleja y el software limpio y mantenible. Modela el mundo real en código.
+        </p>
+        <div class="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
+          <a href="#concepts" class="btn-primary px-8 py-4 rounded-xl font-semibold text-white text-base transition-all">
+            Explorar Conceptos
+          </a>
+          <a href="#what-is-ddd" class="px-8 py-4 rounded-xl font-semibold text-slate-300 text-base border border-slate-700 hover:border-slate-500 hover:text-white transition-all">
+            ¿Qué es DDD?
+          </a>
+        </div>
+      </div>
+      <!-- SVG Diagram: Bounded Contexts -->
+      <div class="flex-shrink-0 float-animation">
+        <svg width="380" height="360" viewBox="0 0 380 360" fill="none" xmlns="http://www.w3.org/2000/svg" class="opacity-90">
+          <!-- Outer hexagon: big context boundary -->
+          <polygon points="190,20 340,105 340,255 190,340 40,255 40,105" stroke="#6366f1" stroke-width="1.5" fill="#6366f1" fill-opacity="0.04" stroke-dasharray="6 4"/>
+          <!-- Context 1: Orders -->
+          <polygon points="130,80 195,117 195,192 130,229 65,192 65,117" stroke="#818cf8" stroke-width="2" fill="#4f46e5" fill-opacity="0.12"/>
+          <text x="130" y="158" text-anchor="middle" fill="#a5b4fc" font-size="11" font-family="Inter" font-weight="600">Order</text>
+          <text x="130" y="172" text-anchor="middle" fill="#a5b4fc" font-size="11" font-family="Inter" font-weight="600">Context</text>
+          <!-- Context 2: Users -->
+          <polygon points="250,80 315,117 315,192 250,229 185,192 185,117" stroke="#22d3ee" stroke-width="2" fill="#0891b2" fill-opacity="0.12"/>
+          <text x="250" y="158" text-anchor="middle" fill="#67e8f9" font-size="11" font-family="Inter" font-weight="600">User</text>
+          <text x="250" y="172" text-anchor="middle" fill="#67e8f9" font-size="11" font-family="Inter" font-weight="600">Context</text>
+          <!-- Context 3: Payments -->
+          <polygon points="190,195 255,232 255,307 190,344 125,307 125,232" stroke="#a78bfa" stroke-width="2" fill="#7c3aed" fill-opacity="0.12"/>
+          <text x="190" y="272" text-anchor="middle" fill="#c4b5fd" font-size="11" font-family="Inter" font-weight="600">Payment</text>
+          <text x="190" y="286" text-anchor="middle" fill="#c4b5fd" font-size="11" font-family="Inter" font-weight="600">Context</text>
+          <!-- Connecting arrows -->
+          <line x1="185" y1="155" x2="195" y2="155" stroke="#6366f1" stroke-width="1.5" stroke-dasharray="3 2"/>
+          <path d="M165 230 Q175 240 175 245" stroke="#6366f1" stroke-width="1.5" stroke-dasharray="3 2" fill="none"/>
+          <path d="M215 230 Q205 240 205 245" stroke="#6366f1" stroke-width="1.5" stroke-dasharray="3 2" fill="none"/>
+          <!-- Domain label -->
+          <text x="190" y="48" text-anchor="middle" fill="#64748b" font-size="10" font-family="Inter" font-weight="500" letter-spacing="2">DOMAIN BOUNDARY</text>
+          <!-- Small dots at connection points -->
+          <circle cx="190" cy="155" r="3" fill="#6366f1"/>
+          <circle cx="165" cy="235" r="3" fill="#6366f1"/>
+          <circle cx="215" cy="235" r="3" fill="#6366f1"/>
+        </svg>
+      </div>
+    </div>
+    <!-- Scroll indicator -->
+    <div class="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-slate-600">
+      <span class="text-xs font-medium tracking-widest uppercase">Scroll</span>
+      <div class="w-px h-8 bg-gradient-to-b from-slate-600 to-transparent"></div>
+    </div>
+  </section>
+
+  <!-- ===== WHAT IS DDD ===== -->
+  <section id="what-is-ddd" class="py-24 bg-slate-900/50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid lg:grid-cols-2 gap-16 items-center">
+        <!-- Text -->
+        <div class="reveal">
+          <span class="text-indigo-400 text-sm font-semibold tracking-widest uppercase mb-4 block">Fundamentos</span>
+          <h2 class="text-3xl sm:text-4xl font-bold text-white mb-6 leading-tight">¿Qué es Domain-Driven Design?</h2>
+          <p class="text-slate-400 text-lg leading-relaxed mb-6">
+            Domain-Driven Design (DDD) es una filosofía de desarrollo de software introducida por <strong class="text-slate-200">Eric Evans en 2003</strong>. Su idea central: el diseño del software debe reflejar profundamente el dominio del negocio que modela.
+          </p>
+          <p class="text-slate-400 text-lg leading-relaxed mb-6">
+            El concepto clave es el <strong class="text-indigo-300">Lenguaje Ubicuo</strong> — un vocabulario compartido entre desarrolladores y expertos del dominio que se usa consistentemente en el código, conversaciones y documentación, eliminando la capa de traducción que típicamente causa bugs y malentendidos.
+          </p>
+          <p class="text-slate-400 text-lg leading-relaxed">
+            DDD no es una metodología rígida, sino un conjunto de patrones y prácticas que guían cómo modelar, organizar y evolucionar software complejo en colaboración con quienes conocen el negocio.
+          </p>
+        </div>
+        <!-- SVG Diagram -->
+        <div class="reveal flex justify-center">
+          <div class="relative">
+            <svg width="360" height="260" viewBox="0 0 360 260" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Domain Expert -->
+              <rect x="10" y="90" width="100" height="80" rx="12" fill="#1e293b" stroke="#475569" stroke-width="1.5"/>
+              <text x="60" y="122" text-anchor="middle" fill="#94a3b8" font-size="10" font-family="Inter" font-weight="500">Domain</text>
+              <text x="60" y="138" text-anchor="middle" fill="#e2e8f0" font-size="12" font-family="Inter" font-weight="700">Expert</text>
+              <circle cx="60" cy="72" r="18" fill="#334155" stroke="#475569" stroke-width="1.5"/>
+              <text x="60" y="78" text-anchor="middle" fill="#94a3b8" font-size="14">👤</text>
+
+              <!-- Developer -->
+              <rect x="250" y="90" width="100" height="80" rx="12" fill="#1e293b" stroke="#475569" stroke-width="1.5"/>
+              <text x="300" y="122" text-anchor="middle" fill="#94a3b8" font-size="10" font-family="Inter" font-weight="500">Software</text>
+              <text x="300" y="138" text-anchor="middle" fill="#e2e8f0" font-size="12" font-family="Inter" font-weight="700">Developer</text>
+              <circle cx="300" cy="72" r="18" fill="#334155" stroke="#475569" stroke-width="1.5"/>
+              <text x="300" y="78" text-anchor="middle" fill="#94a3b8" font-size="14">💻</text>
+
+              <!-- Ubiquitous Language (center) -->
+              <rect x="110" y="80" width="140" height="100" rx="14" fill="#312e81" fill-opacity="0.4" stroke="#6366f1" stroke-width="2"/>
+              <text x="180" y="120" text-anchor="middle" fill="#a5b4fc" font-size="10" font-family="Inter" font-weight="600" letter-spacing="1">UBIQUITOUS</text>
+              <text x="180" y="136" text-anchor="middle" fill="#c7d2fe" font-size="13" font-family="Inter" font-weight="800">Language</text>
+              <text x="180" y="155" text-anchor="middle" fill="#6366f1" font-size="18">⟨/⟩</text>
+
+              <!-- Arrows -->
+              <path d="M110 130 L115 130" stroke="#6366f1" stroke-width="2" marker-end="url(#arrowRight)"/>
+              <path d="M250 130 L245 130" stroke="#6366f1" stroke-width="2" marker-end="url(#arrowLeft)"/>
+              <line x1="110" y1="130" x2="115" y2="130" stroke="#6366f1" stroke-width="1.5"/>
+              <line x1="110" y1="130" x2="110" y2="130" stroke="#6366f1" stroke-width="1.5"/>
+
+              <!-- Double arrows between boxes -->
+              <line x1="110" y1="130" x2="118" y2="130" stroke="#6366f1" stroke-width="2"/>
+              <polygon points="118,126 126,130 118,134" fill="#6366f1"/>
+              <line x1="250" y1="130" x2="242" y2="130" stroke="#6366f1" stroke-width="2"/>
+              <polygon points="242,126 234,130 242,134" fill="#6366f1"/>
+
+              <!-- Bottom label -->
+              <text x="180" y="240" text-anchor="middle" fill="#475569" font-size="10" font-family="Inter" font-weight="500" letter-spacing="1">SHARED MODEL OF THE DOMAIN</text>
+              <line x1="80" y1="248" x2="280" y2="248" stroke="#1e293b" stroke-width="1"/>
+              <line x1="180" y1="178" x2="180" y2="235" stroke="#334155" stroke-width="1" stroke-dasharray="4 3"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== CORE CONCEPTS ===== -->
+  <section id="concepts" class="py-24 bg-slate-950">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-16 reveal">
+        <span class="text-cyan-400 text-sm font-semibold tracking-widest uppercase mb-4 block">Patrones Tácticos</span>
+        <h2 class="text-3xl sm:text-4xl font-bold text-white mb-4">Los Bloques Fundamentales</h2>
+        <p class="text-slate-400 text-lg max-w-2xl mx-auto">Los patrones tácticos son las herramientas concretas que usas dentro de cada Bounded Context para modelar el dominio con precisión.</p>
+      </div>
+      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+
+        <!-- Card: Bounded Context -->
+        <div class="concept-card reveal p-6 rounded-2xl border border-slate-800 bg-slate-900/50 hover:border-indigo-500/50 transition-all duration-300 group">
+          <div class="w-12 h-12 rounded-xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center mb-4 group-hover:bg-indigo-500/20 transition-colors">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#818cf8" stroke-width="2">
+              <polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5"/>
+            </svg>
+          </div>
+          <h3 class="text-white font-bold text-lg mb-2">Bounded Context</h3>
+          <p class="text-slate-400 text-sm leading-relaxed">Define límites claros donde un modelo particular aplica. Cada contexto tiene su propio Lenguaje Ubicuo y consistencia interna, evitando que los modelos se contaminen entre sí.</p>
+          <div class="mt-4 flex flex-wrap gap-2">
+            <span class="tag-indigo">Estratégico</span>
+            <span class="tag-indigo">Límites</span>
+          </div>
+        </div>
+
+        <!-- Card: Aggregates -->
+        <div class="concept-card reveal p-6 rounded-2xl border border-slate-800 bg-slate-900/50 hover:border-cyan-500/50 transition-all duration-300 group">
+          <div class="w-12 h-12 rounded-xl bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center mb-4 group-hover:bg-cyan-500/20 transition-colors">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="2">
+              <circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="9"/>
+              <line x1="12" y1="3" x2="12" y2="9"/><line x1="12" y1="15" x2="12" y2="21"/>
+              <line x1="3" y1="12" x2="9" y2="12"/><line x1="15" y1="12" x2="21" y2="12"/>
+            </svg>
+          </div>
+          <h3 class="text-white font-bold text-lg mb-2">Aggregates</h3>
+          <p class="text-slate-400 text-sm leading-relaxed">Clusters de objetos de dominio tratados como una sola unidad para cambios de datos. Cada aggregate tiene una entidad raíz que controla el acceso y garantiza invariantes.</p>
+          <div class="mt-4 flex flex-wrap gap-2">
+            <span class="tag-cyan">Consistencia</span>
+            <span class="tag-cyan">Root Entity</span>
+          </div>
+        </div>
+
+        <!-- Card: Entities -->
+        <div class="concept-card reveal p-6 rounded-2xl border border-slate-800 bg-slate-900/50 hover:border-violet-500/50 transition-all duration-300 group">
+          <div class="w-12 h-12 rounded-xl bg-violet-500/10 border border-violet-500/20 flex items-center justify-center mb-4 group-hover:bg-violet-500/20 transition-colors">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="2">
+              <rect x="3" y="3" width="18" height="18" rx="4"/>
+              <line x1="9" y1="9" x2="15" y2="9"/>
+              <line x1="9" y1="12" x2="15" y2="12"/>
+              <line x1="9" y1="15" x2="12" y2="15"/>
+            </svg>
+          </div>
+          <h3 class="text-white font-bold text-lg mb-2">Entities</h3>
+          <p class="text-slate-400 text-sm leading-relaxed">Objetos definidos por su identidad, no por sus atributos. Un usuario con ID 42 es el mismo usuario sin importar si cambia su nombre. La identidad persiste en el tiempo.</p>
+          <div class="mt-4 flex flex-wrap gap-2">
+            <span class="tag-violet">Identidad</span>
+            <span class="tag-violet">Mutabilidad</span>
+          </div>
+        </div>
+
+        <!-- Card: Value Objects -->
+        <div class="concept-card reveal p-6 rounded-2xl border border-slate-800 bg-slate-900/50 hover:border-emerald-500/50 transition-all duration-300 group">
+          <div class="w-12 h-12 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center mb-4 group-hover:bg-emerald-500/20 transition-colors">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2">
+              <path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>
+            </svg>
+          </div>
+          <h3 class="text-white font-bold text-lg mb-2">Value Objects</h3>
+          <p class="text-slate-400 text-sm leading-relaxed">Objetos inmutables definidos completamente por sus atributos, sin identidad propia. Una dirección o un monto de dinero — dos instancias son iguales si todas sus propiedades coinciden.</p>
+          <div class="mt-4 flex flex-wrap gap-2">
+            <span class="tag-emerald">Inmutable</span>
+            <span class="tag-emerald">Sin ID</span>
+          </div>
+        </div>
+
+        <!-- Card: Repositories -->
+        <div class="concept-card reveal p-6 rounded-2xl border border-slate-800 bg-slate-900/50 hover:border-amber-500/50 transition-all duration-300 group">
+          <div class="w-12 h-12 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center mb-4 group-hover:bg-amber-500/20 transition-colors">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2">
+              <ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/>
+              <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>
+            </svg>
+          </div>
+          <h3 class="text-white font-bold text-lg mb-2">Repositories</h3>
+          <p class="text-slate-400 text-sm leading-relaxed">Abstracciones que encapsulan la lógica de acceso a datos. Proveen interfaces similares a colecciones para recuperar y persistir aggregates, ocultando los detalles de infraestructura.</p>
+          <div class="mt-4 flex flex-wrap gap-2">
+            <span class="tag-amber">Persistencia</span>
+            <span class="tag-amber">Abstracción</span>
+          </div>
+        </div>
+
+        <!-- Card: Domain Events -->
+        <div class="concept-card reveal p-6 rounded-2xl border border-slate-800 bg-slate-900/50 hover:border-rose-500/50 transition-all duration-300 group">
+          <div class="w-12 h-12 rounded-xl bg-rose-500/10 border border-rose-500/20 flex items-center justify-center mb-4 group-hover:bg-rose-500/20 transition-colors">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fb7185" stroke-width="2">
+              <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+            </svg>
+          </div>
+          <h3 class="text-white font-bold text-lg mb-2">Domain Events</h3>
+          <p class="text-slate-400 text-sm leading-relaxed">Registros de algo significativo que ocurrió en el dominio. <code class="text-rose-300 bg-rose-950/30 px-1 rounded text-xs">OrderPlaced</code>, <code class="text-rose-300 bg-rose-950/30 px-1 rounded text-xs">PaymentReceived</code> — habilitan desacoplamiento entre contextos.</p>
+          <div class="mt-4 flex flex-wrap gap-2">
+            <span class="tag-rose">Eventos</span>
+            <span class="tag-rose">Desacoplamiento</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== STRATEGIC VS TACTICAL ===== -->
+  <section id="patterns" class="py-24 bg-slate-900/30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-16 reveal">
+        <span class="text-indigo-400 text-sm font-semibold tracking-widest uppercase mb-4 block">Dos Niveles</span>
+        <h2 class="text-3xl sm:text-4xl font-bold text-white mb-4">Diseño Estratégico vs Táctico</h2>
+        <p class="text-slate-400 text-lg max-w-2xl mx-auto">DDD opera en dos niveles distintos pero complementarios. El diseño estratégico pinta el panorama general; el táctico da las herramientas de implementación.</p>
+      </div>
+      <div class="grid lg:grid-cols-2 gap-8">
+        <!-- Strategic -->
+        <div class="reveal p-8 rounded-2xl border border-indigo-500/20 bg-indigo-500/5">
+          <div class="flex items-center gap-3 mb-6">
+            <div class="w-10 h-10 rounded-xl bg-indigo-500/20 flex items-center justify-center">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#818cf8" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/>
+                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+              </svg>
+            </div>
+            <h3 class="text-xl font-bold text-indigo-300">Diseño Estratégico</h3>
+          </div>
+          <p class="text-slate-400 text-sm mb-6">Define cómo los sistemas y equipos se relacionan entre sí. Se centra en el panorama general y la descomposición del dominio.</p>
+          <ul class="space-y-3">
+            <li class="pattern-item"><span class="pattern-bullet bg-indigo-500"></span><div><strong class="text-white">Bounded Context</strong><span class="text-slate-500 ml-2 text-sm">— Límites explícitos del modelo</span></div></li>
+            <li class="pattern-item"><span class="pattern-bullet bg-indigo-500"></span><div><strong class="text-white">Context Mapping</strong><span class="text-slate-500 ml-2 text-sm">— Relaciones entre contextos</span></div></li>
+            <li class="pattern-item"><span class="pattern-bullet bg-indigo-500"></span><div><strong class="text-white">Shared Kernel</strong><span class="text-slate-500 ml-2 text-sm">— Modelo compartido con acuerdo</span></div></li>
+            <li class="pattern-item"><span class="pattern-bullet bg-indigo-500"></span><div><strong class="text-white">Anti-Corruption Layer</strong><span class="text-slate-500 ml-2 text-sm">— Traducción entre modelos</span></div></li>
+            <li class="pattern-item"><span class="pattern-bullet bg-indigo-500"></span><div><strong class="text-white">Published Language</strong><span class="text-slate-500 ml-2 text-sm">— Protocolo de integración</span></div></li>
+          </ul>
+        </div>
+        <!-- Tactical -->
+        <div class="reveal p-8 rounded-2xl border border-cyan-500/20 bg-cyan-500/5">
+          <div class="flex items-center gap-3 mb-6">
+            <div class="w-10 h-10 rounded-xl bg-cyan-500/20 flex items-center justify-center">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="2">
+                <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+              </svg>
+            </div>
+            <h3 class="text-xl font-bold text-cyan-300">Diseño Táctico</h3>
+          </div>
+          <p class="text-slate-400 text-sm mb-6">Provee los bloques de construcción concretos para implementar el modelo del dominio dentro de cada contexto.</p>
+          <ul class="space-y-3">
+            <li class="pattern-item"><span class="pattern-bullet bg-cyan-500"></span><div><strong class="text-white">Entities</strong><span class="text-slate-500 ml-2 text-sm">— Objetos con identidad</span></div></li>
+            <li class="pattern-item"><span class="pattern-bullet bg-cyan-500"></span><div><strong class="text-white">Value Objects</strong><span class="text-slate-500 ml-2 text-sm">— Objetos por valor</span></div></li>
+            <li class="pattern-item"><span class="pattern-bullet bg-cyan-500"></span><div><strong class="text-white">Aggregates</strong><span class="text-slate-500 ml-2 text-sm">— Unidades de consistencia</span></div></li>
+            <li class="pattern-item"><span class="pattern-bullet bg-cyan-500"></span><div><strong class="text-white">Repositories</strong><span class="text-slate-500 ml-2 text-sm">— Persistencia encapsulada</span></div></li>
+            <li class="pattern-item"><span class="pattern-bullet bg-cyan-500"></span><div><strong class="text-white">Domain Services</strong><span class="text-slate-500 ml-2 text-sm">— Lógica sin entidad propia</span></div></li>
+            <li class="pattern-item"><span class="pattern-bullet bg-cyan-500"></span><div><strong class="text-white">Factories</strong><span class="text-slate-500 ml-2 text-sm">— Creación compleja de objetos</span></div></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== BENEFITS ===== -->
+  <section id="benefits" class="py-24 bg-slate-950">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-16 reveal">
+        <span class="text-emerald-400 text-sm font-semibold tracking-widest uppercase mb-4 block">¿Por Qué DDD?</span>
+        <h2 class="text-3xl sm:text-4xl font-bold text-white mb-4">Beneficios Tangibles</h2>
+        <p class="text-slate-400 text-lg max-w-2xl mx-auto">Cuando se aplica correctamente, DDD transforma equipos y sistemas.</p>
+      </div>
+      <div class="grid sm:grid-cols-2 gap-8">
+        <div class="reveal benefit-card p-8 rounded-2xl border border-slate-800 bg-slate-900/30 flex gap-6">
+          <span class="benefit-number text-7xl font-black text-slate-800 leading-none select-none">01</span>
+          <div>
+            <h3 class="text-xl font-bold text-white mb-2">Entendimiento Compartido</h3>
+            <p class="text-slate-400 leading-relaxed">El Lenguaje Ubicuo une a desarrolladores y expertos del negocio en un mismo vocabulario, reduciendo malentendidos y acelerando decisiones de diseño.</p>
+          </div>
+        </div>
+        <div class="reveal benefit-card p-8 rounded-2xl border border-slate-800 bg-slate-900/30 flex gap-6">
+          <span class="benefit-number text-7xl font-black text-slate-800 leading-none select-none">02</span>
+          <div>
+            <h3 class="text-xl font-bold text-white mb-2">Arquitectura Mantenible</h3>
+            <p class="text-slate-400 leading-relaxed">Los Bounded Contexts crean límites claros que previenen las dependencias enredadas que hacen que los sistemas legacy sean tan dolorosos de modificar.</p>
+          </div>
+        </div>
+        <div class="reveal benefit-card p-8 rounded-2xl border border-slate-800 bg-slate-900/30 flex gap-6">
+          <span class="benefit-number text-7xl font-black text-slate-800 leading-none select-none">03</span>
+          <div>
+            <h3 class="text-xl font-bold text-white mb-2">Sistemas Escalables</h3>
+            <p class="text-slate-400 leading-relaxed">Los Bounded Contexts se mapean naturalmente a microservicios y despliegues independientes, facilitando el escalado de equipos y sistemas por separado.</p>
+          </div>
+        </div>
+        <div class="reveal benefit-card p-8 rounded-2xl border border-slate-800 bg-slate-900/30 flex gap-6">
+          <span class="benefit-number text-7xl font-black text-slate-800 leading-none select-none">04</span>
+          <div>
+            <h3 class="text-xl font-bold text-white mb-2">Complejidad Enfocada</h3>
+            <p class="text-slate-400 leading-relaxed">Los patrones tácticos gestionan la complejidad inherente del dominio en lugar de combatirla. El código refleja el negocio, no la infraestructura.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== WHEN TO USE ===== -->
+  <section id="when" class="py-24 bg-slate-900/30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-16 reveal">
+        <span class="text-amber-400 text-sm font-semibold tracking-widest uppercase mb-4 block">Decisión</span>
+        <h2 class="text-3xl sm:text-4xl font-bold text-white mb-4">¿Cuándo Usar DDD?</h2>
+        <p class="text-slate-400 text-lg max-w-2xl mx-auto">DDD tiene un costo de entrada. Úsalo donde su valor supere su complejidad.</p>
+      </div>
+      <div class="grid lg:grid-cols-2 gap-8">
+        <!-- Good fit -->
+        <div class="reveal p-8 rounded-2xl border border-emerald-500/20 bg-emerald-500/5">
+          <div class="flex items-center gap-3 mb-6">
+            <div class="w-10 h-10 rounded-xl bg-emerald-500/20 flex items-center justify-center text-emerald-400 text-xl">✓</div>
+            <h3 class="text-xl font-bold text-emerald-300">Buen Fit</h3>
+          </div>
+          <ul class="space-y-4">
+            <li class="flex items-start gap-3"><span class="text-emerald-400 mt-0.5 flex-shrink-0">◆</span><span class="text-slate-300">Lógica de negocio compleja con muchas reglas y casos especiales</span></li>
+            <li class="flex items-start gap-3"><span class="text-emerald-400 mt-0.5 flex-shrink-0">◆</span><span class="text-slate-300">Múltiples equipos trabajando en el mismo sistema de forma autónoma</span></li>
+            <li class="flex items-start gap-3"><span class="text-emerald-400 mt-0.5 flex-shrink-0">◆</span><span class="text-slate-300">Productos de larga vida útil que evolucionan constantemente</span></li>
+            <li class="flex items-start gap-3"><span class="text-emerald-400 mt-0.5 flex-shrink-0">◆</span><span class="text-slate-300">Dominios donde las reglas cambian frecuentemente con el negocio</span></li>
+            <li class="flex items-start gap-3"><span class="text-emerald-400 mt-0.5 flex-shrink-0">◆</span><span class="text-slate-300">Proyectos donde colaboras directamente con expertos del dominio</span></li>
+          </ul>
+        </div>
+        <!-- Not ideal -->
+        <div class="reveal p-8 rounded-2xl border border-amber-500/20 bg-amber-500/5">
+          <div class="flex items-center gap-3 mb-6">
+            <div class="w-10 h-10 rounded-xl bg-amber-500/20 flex items-center justify-center text-amber-400 text-xl">⚠</div>
+            <h3 class="text-xl font-bold text-amber-300">Considera Alternativas</h3>
+          </div>
+          <ul class="space-y-4">
+            <li class="flex items-start gap-3"><span class="text-amber-400 mt-0.5 flex-shrink-0">◆</span><span class="text-slate-300">Aplicaciones CRUD simples con poca o ninguna lógica de negocio</span></li>
+            <li class="flex items-start gap-3"><span class="text-amber-400 mt-0.5 flex-shrink-0">◆</span><span class="text-slate-300">Prototipos o MVPs donde la velocidad es más importante que el diseño</span></li>
+            <li class="flex items-start gap-3"><span class="text-amber-400 mt-0.5 flex-shrink-0">◆</span><span class="text-slate-300">Equipos pequeños con dominios muy bien entendidos y estables</span></li>
+            <li class="flex items-start gap-3"><span class="text-amber-400 mt-0.5 flex-shrink-0">◆</span><span class="text-slate-300">Proyectos con timelines muy apretados sin tiempo para modelado</span></li>
+            <li class="flex items-start gap-3"><span class="text-amber-400 mt-0.5 flex-shrink-0">◆</span><span class="text-slate-300">Aplicaciones técnicas sin complejidad real de negocio</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== RESOURCES ===== -->
+  <section id="resources" class="py-24 bg-slate-950">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-16 reveal">
+        <span class="text-violet-400 text-sm font-semibold tracking-widest uppercase mb-4 block">Ir Más Lejos</span>
+        <h2 class="text-3xl sm:text-4xl font-bold text-white mb-4">Recursos Esenciales</h2>
+        <p class="text-slate-400 text-lg max-w-2xl mx-auto">Los libros y recursos que todo practicante de DDD debería conocer.</p>
+      </div>
+      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+
+        <div class="reveal resource-card p-6 rounded-2xl border border-slate-800 bg-slate-900/50 hover:border-indigo-500/40 transition-all duration-300 group">
+          <div class="flex items-start justify-between mb-4">
+            <div class="w-12 h-14 rounded-lg bg-indigo-900/50 border border-indigo-800/50 flex items-center justify-center text-2xl">📘</div>
+            <span class="text-xs text-indigo-400 font-semibold bg-indigo-500/10 px-2 py-1 rounded-full">Libro</span>
+          </div>
+          <h3 class="text-white font-bold mb-1">Domain-Driven Design</h3>
+          <p class="text-slate-500 text-sm mb-3">Eric Evans · 2003</p>
+          <p class="text-slate-400 text-sm leading-relaxed">El libro original que definió DDD. Denso pero fundamental — el "Blue Book" que todo arquitecto debe leer.</p>
+        </div>
+
+        <div class="reveal resource-card p-6 rounded-2xl border border-slate-800 bg-slate-900/50 hover:border-rose-500/40 transition-all duration-300 group">
+          <div class="flex items-start justify-between mb-4">
+            <div class="w-12 h-14 rounded-lg bg-rose-900/50 border border-rose-800/50 flex items-center justify-center text-2xl">📕</div>
+            <span class="text-xs text-rose-400 font-semibold bg-rose-500/10 px-2 py-1 rounded-full">Libro</span>
+          </div>
+          <h3 class="text-white font-bold mb-1">Implementing DDD</h3>
+          <p class="text-slate-500 text-sm mb-3">Vaughn Vernon · 2013</p>
+          <p class="text-slate-400 text-sm leading-relaxed">El "Red Book" — más práctico que Evans. Ejemplos concretos de implementación con código real y casos de uso.</p>
+        </div>
+
+        <div class="reveal resource-card p-6 rounded-2xl border border-slate-800 bg-slate-900/50 hover:border-cyan-500/40 transition-all duration-300 group">
+          <div class="flex items-start justify-between mb-4">
+            <div class="w-12 h-14 rounded-lg bg-cyan-900/50 border border-cyan-800/50 flex items-center justify-center text-2xl">📗</div>
+            <span class="text-xs text-cyan-400 font-semibold bg-cyan-500/10 px-2 py-1 rounded-full">Libro</span>
+          </div>
+          <h3 class="text-white font-bold mb-1">Learning DDD</h3>
+          <p class="text-slate-500 text-sm mb-3">Vlad Khononov · 2021</p>
+          <p class="text-slate-400 text-sm leading-relaxed">El libro más moderno y accesible. Excelente punto de entrada, con perspectiva actualizada sobre microservicios y Event Sourcing.</p>
+        </div>
+
+        <div class="reveal resource-card p-6 rounded-2xl border border-slate-800 bg-slate-900/50 hover:border-emerald-500/40 transition-all duration-300 group">
+          <div class="flex items-start justify-between mb-4">
+            <div class="w-12 h-14 rounded-lg bg-emerald-900/50 border border-emerald-800/50 flex items-center justify-center text-2xl">🌐</div>
+            <span class="text-xs text-emerald-400 font-semibold bg-emerald-500/10 px-2 py-1 rounded-full">Web</span>
+          </div>
+          <h3 class="text-white font-bold mb-1">Martin Fowler's Blog</h3>
+          <p class="text-slate-500 text-sm mb-3">martinfowler.com</p>
+          <p class="text-slate-400 text-sm leading-relaxed">Artículos de referencia sobre DDD, Bounded Contexts, Aggregates y patrones de arquitectura. Gratuito y siempre relevante.</p>
+        </div>
+
+        <div class="reveal resource-card p-6 rounded-2xl border border-slate-800 bg-slate-900/50 hover:border-amber-500/40 transition-all duration-300 group">
+          <div class="flex items-start justify-between mb-4">
+            <div class="w-12 h-14 rounded-lg bg-amber-900/50 border border-amber-800/50 flex items-center justify-center text-2xl">⚡</div>
+            <span class="text-xs text-amber-400 font-semibold bg-amber-500/10 px-2 py-1 rounded-full">Comunidad</span>
+          </div>
+          <h3 class="text-white font-bold mb-1">DDD Crew</h3>
+          <p class="text-slate-500 text-sm mb-3">github.com/ddd-crew</p>
+          <p class="text-slate-400 text-sm leading-relaxed">Recursos open-source de la comunidad DDD: plantillas de Context Mapping, Aggregate Design Canvas, y mucho más.</p>
+        </div>
+
+        <div class="reveal resource-card p-6 rounded-2xl border border-slate-800 bg-slate-900/50 hover:border-violet-500/40 transition-all duration-300 group">
+          <div class="flex items-start justify-between mb-4">
+            <div class="w-12 h-14 rounded-lg bg-violet-900/50 border border-violet-800/50 flex items-center justify-center text-2xl">🎯</div>
+            <span class="text-xs text-violet-400 font-semibold bg-violet-500/10 px-2 py-1 rounded-full">Práctica</span>
+          </div>
+          <h3 class="text-white font-bold mb-1">Event Storming</h3>
+          <p class="text-slate-500 text-sm mb-3">Alberto Brandolini</p>
+          <p class="text-slate-400 text-sm leading-relaxed">Técnica de taller colaborativo para explorar dominios complejos con Domain Events. El complemento práctico perfecto para DDD.</p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== FOOTER ===== -->
+  <footer class="py-12 border-t border-slate-800/50 bg-slate-950">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+        <div class="flex items-center gap-2">
+          <div class="w-7 h-7 rounded-lg bg-indigo-500 flex items-center justify-center">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5">
+              <polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5"/>
+            </svg>
+          </div>
+          <span class="font-bold text-slate-400 text-sm">DDD Architecture</span>
+        </div>
+        <p class="text-slate-600 text-sm text-center">Construido para explorar los conceptos de Domain-Driven Design. Inspirado en Eric Evans.</p>
+        <button id="back-to-top" class="flex items-center gap-2 text-slate-500 hover:text-indigo-400 text-sm font-medium transition-colors group">
+          <span>Volver arriba</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="group-hover:-translate-y-0.5 transition-transform">
+            <line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
